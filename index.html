@@ -11,15 +11,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-main: #12100e;
-      --bg-panel: #1e1915;
-      --bg-panel-2: #28211b;
-      --border-brass: #6e5227;
+      --bg-main: #0c0907;
+      --bg-panel: #1b1611;
+      --bg-panel-2: #261e17;
+      --border-brass: #8c6930;
       --brass: #d4a24c;
-      --brass-bright: #f0c46d;
+      --brass-bright: #f4cd7a;
       --copper: #b86b3a;
-      --text-main: #f3ead8;
-      --text-muted: #a69882;
+      --text-main: #f7efe0;
+      --text-muted: #b5a68e;
     }
     * {
       box-sizing: border-box;
@@ -32,6 +32,10 @@
       height: 100dvh;
       overflow: hidden;
       background-color: var(--bg-main);
+      background-image:
+        radial-gradient(ellipse at 50% 35%, rgba(86, 58, 28, 0.22) 0%, rgba(12, 9, 7, 0.96) 72%),
+        repeating-linear-gradient(45deg, rgba(212, 162, 76, 0.015) 0px, rgba(212, 162, 76, 0.015) 1px, transparent 1px, transparent 10px),
+        repeating-linear-gradient(-45deg, rgba(212, 162, 76, 0.015) 0px, rgba(212, 162, 76, 0.015) 1px, transparent 1px, transparent 10px);
       color: var(--text-main);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       touch-action: manipulation;
@@ -43,9 +47,54 @@
       font-family: 'Cinzel', Georgia, serif;
     }
     .brass-card {
-      background: linear-gradient(160deg, #27201a 0%, #191410 100%);
-      border: 1px solid rgba(212, 162, 76, 0.38);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(240, 196, 109, 0.14);
+      background:
+        linear-gradient(165deg, rgba(44, 34, 25, 0.98) 0%, rgba(23, 18, 13, 0.98) 55%, rgba(16, 12, 9, 0.99) 100%);
+      border: 1px solid rgba(212, 162, 76, 0.52);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(244, 205, 122, 0.22),
+        inset 0 0 0 1px rgba(18, 14, 10, 0.85);
+    }
+    .collector-card {
+      position: relative;
+      background: linear-gradient(170deg, #2b2219 0%, #19130e 60%, #120d0a 100%);
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 226, 158, 0.16),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.65);
+    }
+    .collector-card::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(212, 162, 76, 0.24);
+      border-radius: 9px;
+      pointer-events: none;
+    }
+    .collector-card-selected {
+      background: linear-gradient(170deg, #3f2f1e 0%, #261c12 65%, #19120b 100%) !important;
+      box-shadow:
+        0 0 0 1.5px #f4cd7a,
+        0 8px 18px rgba(212, 162, 76, 0.35),
+        inset 0 1px 0 rgba(255, 235, 175, 0.35) !important;
+    }
+    .hud-bar {
+      background: linear-gradient(180deg, #211a14 0%, #15110d 100%);
+      border-bottom: 1.5px solid #7d5c2b;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+    }
+    .dock-bar {
+      background: linear-gradient(180deg, #1b1510 0%, #100c09 100%);
+      border-top: 1.5px solid #7d5c2b;
+      box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.72);
+    }
+    .act-btn {
+      background: linear-gradient(180deg, #2c231a 0%, #1a140f 100%);
+      border: 1px solid #6c4f24;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(244, 205, 122, 0.14);
+    }
+    .act-btn:hover:not(:disabled) {
+      border-color: #d4a24c;
     }
     .brass-btn {
       min-height: 44px;
@@ -56,7 +105,8 @@
       transform: scale(0.96);
     }
     .brass-btn:disabled {
-      opacity: 0.4;
+      opacity: 0.36;
+      filter: grayscale(0.45);
       cursor: not-allowed;
     }
     .no-scrollbar::-webkit-scrollbar {
@@ -229,14 +279,14 @@
   <!-- ==================== SCREEN 3: GAME ==================== -->
   <section id="screen-game" class="hidden flex-1 flex flex-col h-[100dvh] overflow-hidden">
     <!-- TOP HUD -->
-    <header class="shrink-0 bg-[#181410] border-b border-[#4d3b22] px-2 py-1.5 flex items-center justify-between gap-1.5 z-20">
+    <header class="hud-bar shrink-0 px-2 py-1.5 flex items-center justify-between gap-1.5 z-20">
       <div class="flex items-center gap-1.5 min-w-0">
         <span id="hud-era-badge" class="px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-cyan-950/80 border border-cyan-600/50 text-cyan-200 shrink-0">
           Canais
         </span>
         <div class="leading-tight text-[11px] shrink-0">
-          <div class="font-bold text-[#f0c46d]">R<span id="hud-round">1</span>/<span id="hud-max-rounds">10</span></div>
-          <div class="text-[10px] text-[#a69882]">🃏<span id="hud-deck-count">0</span></div>
+          <div class="font-bold text-[#f4cd7a]">R<span id="hud-round">1</span>/<span id="hud-max-rounds">10</span></div>
+          <div class="text-[10px] text-[#c2b299]">🃏<span id="hud-deck-count">0</span></div>
         </div>
       </div>
 
@@ -246,31 +296,105 @@
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
-        <button id="btn-game-react" class="brass-btn w-11 h-11 rounded-xl bg-[#241e18] border border-[#4a3922] flex items-center justify-center text-base" title="Reações">😄</button>
-        <button id="btn-game-mute" class="brass-btn w-11 h-11 rounded-xl bg-[#241e18] border border-[#4a3922] flex items-center justify-center text-sm" title="Som">🔊</button>
-        <button id="btn-game-rules" class="brass-btn w-11 h-11 rounded-xl bg-[#241e18] border border-[#4a3922] flex items-center justify-center text-sm" title="Regras">📖</button>
+        <button id="btn-game-react" class="brass-btn w-11 h-11 rounded-xl bg-[#272018] border border-[#6c4f24] flex items-center justify-center text-base shadow" title="Reações">😄</button>
+        <button id="btn-game-mute" class="brass-btn w-11 h-11 rounded-xl bg-[#272018] border border-[#6c4f24] flex items-center justify-center text-sm shadow" title="Som">🔊</button>
+        <button id="btn-game-rules" class="brass-btn w-11 h-11 rounded-xl bg-[#272018] border border-[#6c4f24] flex items-center justify-center text-sm shadow" title="Regras">📖</button>
       </div>
     </header>
 
     <!-- CENTER INTERACTIVE MAP -->
-    <main class="flex-1 min-h-0 relative bg-[#100e0c] overflow-hidden">
+    <main class="flex-1 min-h-0 relative bg-[#0c0a08] overflow-hidden">
       <svg id="map-svg" viewBox="0 0 1100 760" class="w-full h-full select-none">
         <defs>
-          <radialGradient id="bgGrad" cx="50%" cy="48%" r="65%">
-            <stop offset="0%" stop-color="#262018" />
-            <stop offset="100%" stop-color="#110e0b" />
+          <radialGradient id="bgGrad" cx="52%" cy="50%" r="72%">
+            <stop offset="0%" stop-color="#292118" />
+            <stop offset="48%" stop-color="#19140f" />
+            <stop offset="100%" stop-color="#0b0907" />
           </radialGradient>
+          <radialGradient id="hubGlow" cx="55%" cy="62%" r="36%">
+            <stop offset="0%" stop-color="#d4933b" stop-opacity="0.16" />
+            <stop offset="55%" stop-color="#a86826" stop-opacity="0.06" />
+            <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f7dc92" />
+            <stop offset="45%" stop-color="#c9933b" />
+            <stop offset="100%" stop-color="#7c561f" />
+          </linearGradient>
+          <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff0b8" />
+            <stop offset="35%" stop-color="#e5b34f" />
+            <stop offset="70%" stop-color="#b57d26" />
+            <stop offset="100%" stop-color="#f3cb74" />
+          </linearGradient>
+          <linearGradient id="canalWater" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#197285" />
+            <stop offset="50%" stop-color="#35b5c9" />
+            <stop offset="100%" stop-color="#197285" />
+          </linearGradient>
+          <linearGradient id="railSteel" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#cfd6de" />
+            <stop offset="50%" stop-color="#7e8791" />
+            <stop offset="100%" stop-color="#484f57" />
+          </linearGradient>
+          <linearGradient id="plaqueBg" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#272019" />
+            <stop offset="100%" stop-color="#14100c" />
+          </linearGradient>
+          <pattern id="linenPattern" width="16" height="16" patternUnits="userSpaceOnUse">
+            <path d="M0 8 H16 M8 0 V16" stroke="#d4a24c" stroke-width="0.35" stroke-opacity="0.06" />
+            <circle cx="8" cy="8" r="0.6" fill="#d4a24c" fill-opacity="0.05" />
+          </pattern>
           <filter id="glowGold" x="-30%" y="-30%" width="160%" height="160%">
             <feGaussianBlur stdDeviation="3" result="blur" />
             <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
+          <filter id="plaqueShadow" x="-16%" y="-16%" width="136%" height="145%">
+            <feDropShadow dx="0" dy="3.5" stdDeviation="3.2" flood-color="#000000" flood-opacity="0.72" />
+          </filter>
+          <filter id="tileShadow" x="-20%" y="-20%" width="145%" height="150%">
+            <feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#000000" flood-opacity="0.82" />
+          </filter>
         </defs>
         <rect width="1100" height="760" fill="url(#bgGrad)" />
-        <!-- Subtle map grid/parchment lines -->
         <g id="map-viewport" transform="translate(0,0) scale(1)">
-          <g id="layer-decor" opacity="0.16">
-            <circle cx="550" cy="380" r="320" fill="none" stroke="#d4a24c" stroke-width="1" stroke-dasharray="6 8" />
-            <circle cx="550" cy="380" r="210" fill="none" stroke="#d4a24c" stroke-width="0.8" stroke-dasharray="3 6" />
+          <rect width="1100" height="760" fill="url(#linenPattern)" />
+          <rect width="1100" height="760" fill="url(#hubGlow)" />
+          <g id="layer-decor">
+            <!-- Cartographic rivers (Severn & Trent inspired) -->
+            <path d="M 40,365 Q 145,420 205,495 T 280,695 Q 310,730 340,750" fill="none" stroke="#183846" stroke-width="14" stroke-linecap="round" opacity="0.45" />
+            <path d="M 40,365 Q 145,420 205,495 T 280,695 Q 310,730 340,750" fill="none" stroke="#2c697d" stroke-width="4" stroke-linecap="round" opacity="0.38" />
+            <path d="M 595,305 Q 695,250 785,205 T 1055,95" fill="none" stroke="#183846" stroke-width="11" stroke-linecap="round" opacity="0.38" />
+            <path d="M 595,305 Q 695,250 785,205 T 1055,95" fill="none" stroke="#2c697d" stroke-width="3" stroke-linecap="round" opacity="0.32" />
+            <!-- Topographic concentric arcs -->
+            <circle cx="560" cy="440" r="345" fill="none" stroke="#d4a24c" stroke-width="0.9" stroke-dasharray="5 9" opacity="0.16" />
+            <circle cx="560" cy="440" r="225" fill="none" stroke="#d4a24c" stroke-width="0.7" stroke-dasharray="3 7" opacity="0.14" />
+            <!-- Double gilt board frame -->
+            <rect x="14" y="14" width="1072" height="732" rx="14" fill="none" stroke="url(#brassGrad)" stroke-width="2" opacity="0.52" />
+            <rect x="21" y="21" width="1058" height="718" rx="10" fill="none" stroke="#d4a24c" stroke-width="0.8" stroke-dasharray="6 4" opacity="0.32" />
+            <!-- Riveted Corner Plates -->
+            <g fill="#d4a24c" opacity="0.55">
+              <circle cx="28" cy="28" r="3" /><circle cx="1072" cy="28" r="3" />
+              <circle cx="28" cy="732" r="3" /><circle cx="1072" cy="732" r="3" />
+            </g>
+            <!-- Ornate Brass Compass Rose (Bottom Left) -->
+            <g transform="translate(88, 668)" opacity="0.55">
+              <circle cx="0" cy="0" r="34" fill="#14100c" stroke="#8f6b32" stroke-width="1.4" />
+              <circle cx="0" cy="0" r="28" fill="none" stroke="#d4a24c" stroke-width="0.7" stroke-dasharray="2 3" />
+              <polygon points="0,-30 6,-6 0,-12 -6,-6" fill="#f4cd7a" />
+              <polygon points="0,30 6,6 0,12 -6,6" fill="#8f6b32" />
+              <polygon points="30,0 6,6 12,0 6,-6" fill="#c9933b" />
+              <polygon points="-30,0 -6,6 -12,0 -6,-6" fill="#c9933b" />
+              <circle cx="0" cy="0" r="4" fill="#f4cd7a" stroke="#14100c" stroke-width="1" />
+              <text x="0" y="-36" text-anchor="middle" fill="#f0c46d" font-size="8" font-weight="700">N</text>
+            </g>
+            <!-- Collector's Brass Cartouche Plaque -->
+            <g transform="translate(972, 272)" opacity="0.78">
+              <rect x="-78" y="-22" width="156" height="44" rx="8" fill="#18130e" stroke="url(#brassGrad)" stroke-width="1.5" />
+              <rect x="-73" y="-17" width="146" height="34" rx="5" fill="none" stroke="#d4a24c" stroke-width="0.6" opacity="0.5" />
+              <text x="0" y="-2" text-anchor="middle" fill="#f4cd7a" font-family="Cinzel, serif" font-size="10.5" font-weight="700" letter-spacing="1.5">MIDLANDS</text>
+              <text x="0" y="11" text-anchor="middle" fill="#b89b6d" font-size="8" font-weight="600" letter-spacing="1.8">1770 — 1870</text>
+            </g>
           </g>
           <g id="layer-edges"></g>
           <g id="layer-nodes"></g>
@@ -279,15 +403,17 @@
 
       <!-- Floating Map Controls (Top Left) -->
       <div class="absolute top-2 left-2 flex gap-1.5 z-10">
-        <button id="btn-open-markets" class="brass-btn px-2.5 py-1.5 rounded-xl bg-[#1c1712]/90 backdrop-blur border border-[#6e5227] text-xs font-semibold text-[#f3ead8] flex items-center gap-1.5 shadow">
-          <span>⬛</span><span id="pill-coal-price">£1</span>
-          <span class="text-[#6e5227]">|</span>
-          <span>⬜</span><span id="pill-iron-price">£2</span>
+        <button id="btn-open-markets" class="brass-btn px-2.5 py-1.5 rounded-xl bg-[#1a140f]/95 backdrop-blur border border-[#8c6930] text-xs font-semibold text-[#f7efe0] flex items-center gap-1.5 shadow-lg">
+          <svg viewBox="0 0 18 18" width="14" height="14" class="shrink-0"><polygon points="9,2 16,5.5 9,9 2,5.5" fill="#4f545c" stroke="#0d0e11" stroke-width="0.9"/><polygon points="2,5.5 9,9 9,16 2,12.5" fill="#23262b" stroke="#0d0e11" stroke-width="0.9"/><polygon points="16,5.5 9,9 9,16 16,12.5" fill="#15171a" stroke="#0d0e11" stroke-width="0.9"/></svg>
+          <span id="pill-coal-price">£1</span>
+          <span class="text-[#8c6930]">|</span>
+          <svg viewBox="0 0 18 18" width="14" height="14" class="shrink-0"><polygon points="9,2 16,5.5 9,9 2,5.5" fill="#d99463" stroke="#24130a" stroke-width="0.9"/><polygon points="2,5.5 9,9 9,16 2,12.5" fill="#a86234" stroke="#24130a" stroke-width="0.9"/><polygon points="16,5.5 9,9 9,16 16,12.5" fill="#733e1c" stroke="#24130a" stroke-width="0.9"/></svg>
+          <span id="pill-iron-price">£2</span>
         </button>
-        <button id="btn-open-mats" class="brass-btn px-2.5 py-1.5 rounded-xl bg-[#1c1712]/90 backdrop-blur border border-[#6e5227] text-xs font-semibold text-amber-200 shadow">
+        <button id="btn-open-mats" class="brass-btn px-2.5 py-1.5 rounded-xl bg-[#1a140f]/95 backdrop-blur border border-[#8c6930] text-xs font-semibold text-amber-200 shadow-lg">
           🏭 Tabuleiro
         </button>
-        <button id="btn-open-log" class="brass-btn px-2.5 py-1.5 rounded-xl bg-[#1c1712]/90 backdrop-blur border border-[#6e5227] text-xs font-semibold text-[#d4c4aa] shadow relative">
+        <button id="btn-open-log" class="brass-btn px-2.5 py-1.5 rounded-xl bg-[#1a140f]/95 backdrop-blur border border-[#8c6930] text-xs font-semibold text-[#e6d8c0] shadow-lg relative">
           💬 Log
           <span id="chat-unread-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400"></span>
         </button>
@@ -295,9 +421,9 @@
 
       <!-- Floating Map Zoom Controls (Top Right) -->
       <div class="absolute top-2 right-2 flex flex-col gap-1 z-10">
-        <button id="btn-zoom-in" class="brass-btn w-11 h-11 rounded-xl bg-[#1c1712]/90 border border-[#5e4724] text-base font-bold text-amber-200 shadow">+</button>
-        <button id="btn-zoom-out" class="brass-btn w-11 h-11 rounded-xl bg-[#1c1712]/90 border border-[#5e4724] text-base font-bold text-amber-200 shadow">−</button>
-        <button id="btn-zoom-reset" class="brass-btn w-11 h-11 rounded-xl bg-[#1c1712]/90 border border-[#5e4724] text-xs font-bold text-[#d4c4aa] shadow">⟲</button>
+        <button id="btn-zoom-in" class="brass-btn w-11 h-11 rounded-xl bg-[#1a140f]/95 border border-[#7d5c2b] text-base font-bold text-amber-200 shadow-lg">+</button>
+        <button id="btn-zoom-out" class="brass-btn w-11 h-11 rounded-xl bg-[#1a140f]/95 border border-[#7d5c2b] text-base font-bold text-amber-200 shadow-lg">−</button>
+        <button id="btn-zoom-reset" class="brass-btn w-11 h-11 rounded-xl bg-[#1a140f]/95 border border-[#7d5c2b] text-xs font-bold text-[#e6d8c0] shadow-lg">⟲</button>
       </div>
 
       <!-- Reaction Quick Bar (toggleable) -->
@@ -326,10 +452,10 @@
     </main>
 
     <!-- BOTTOM DOCK: TURN + ACTIONS + HAND -->
-    <footer class="shrink-0 bg-[#17130f] border-t border-[#4d3b22] px-2 pt-1.5 pb-2 space-y-1.5 z-20">
+    <footer class="dock-bar shrink-0 px-2 pt-1.5 pb-2 space-y-1.5 z-20">
       <!-- Turn Status + Connection -->
       <div class="flex items-center justify-between gap-2 px-1">
-        <div id="turn-banner" class="flex-1 py-1 px-2.5 rounded-lg text-xs font-bold text-center truncate bg-[#241d15] border border-[#4d3b22]">
+        <div id="turn-banner" class="flex-1 py-1 px-2.5 rounded-lg text-xs font-bold text-center truncate bg-[#241d15] border border-[#5a4424]">
           Carregando partida...
         </div>
         <div id="game-conn-dot" class="text-[10px] font-semibold px-2 py-1 rounded-lg bg-emerald-950/60 text-emerald-300 border border-emerald-700/40 shrink-0">
@@ -339,31 +465,31 @@
 
       <!-- 7 Official Action Buttons (horizontally fitted / grid) -->
       <div id="action-buttons" class="grid grid-cols-7 gap-1">
-        <button data-action="build" class="act-btn brass-btn rounded-xl bg-[#272018] border border-[#5e4724] flex flex-col items-center justify-center py-1 text-[10px] font-semibold text-[#f3ead8]">
+        <button data-action="build" class="act-btn brass-btn rounded-xl flex flex-col items-center justify-center py-1 text-[10px] font-semibold text-[#f7efe0]">
           <span class="text-sm leading-none">🏭</span><span>Construir</span>
         </button>
-        <button data-action="network" class="act-btn brass-btn rounded-xl bg-[#272018] border border-[#5e4724] flex flex-col items-center justify-center py-1 text-[10px] font-semibold text-[#f3ead8]">
+        <button data-action="network" class="act-btn brass-btn rounded-xl flex flex-col items-center justify-center py-1 text-[10px] font-semibold text-[#f7efe0]">
           <span class="text-sm leading-none">🛤️</span><span>Rede</span>
         </button>
-        <button data-action="develop" class="act-btn brass-btn rounded-xl bg-[#272018] border border-[#5e4724] flex flex-col items-center justify-center py-1 text-[10px] font-semibold text-[#f3ead8]">
+        <button data-action="develop" class="act-btn brass-btn rounded-xl flex flex-col items-center justify-center py-1 text-[10px] font-semibold text-[#f7efe0]">
           <span class="text-sm leading-none">⚙️</span><span>Desenv.</span>
         </button>
-        <button data-action="sell" class="act-btn brass-btn rounded-xl bg-[#272018] border border-[#5e4724] flex flex-col items-center justify-center py-1 text-[10px] font-semibold text-[#f3ead8]">
+        <button data-action="sell" class="act-btn brass-btn rounded-xl flex flex-col items-center justify-center py-1 text-[10px] font-semibold text-[#f7efe0]">
           <span class="text-sm leading-none">🍺</span><span>Vender</span>
         </button>
-        <button data-action="loan" class="act-btn brass-btn rounded-xl bg-[#272018] border border-[#5e4724] flex flex-col items-center justify-center py-1 text-[10px] font-semibold text-amber-300">
+        <button data-action="loan" class="act-btn brass-btn rounded-xl flex flex-col items-center justify-center py-1 text-[10px] font-semibold text-amber-300">
           <span class="text-sm leading-none">💷</span><span>£30</span>
         </button>
-        <button data-action="scout" class="act-btn brass-btn rounded-xl bg-[#272018] border border-[#5e4724] flex flex-col items-center justify-center py-1 text-[10px] font-semibold text-purple-200">
+        <button data-action="scout" class="act-btn brass-btn rounded-xl flex flex-col items-center justify-center py-1 text-[10px] font-semibold text-purple-200">
           <span class="text-sm leading-none">🃏</span><span>Coringa</span>
         </button>
-        <button data-action="pass" class="act-btn brass-btn rounded-xl bg-[#272018] border border-[#4a3922] flex flex-col items-center justify-center py-1 text-[10px] font-semibold text-[#a69882]">
+        <button data-action="pass" class="act-btn brass-btn rounded-xl flex flex-col items-center justify-center py-1 text-[10px] font-semibold text-[#c5b59d]">
           <span class="text-sm leading-none">⏭️</span><span>Passar</span>
         </button>
       </div>
 
       <!-- Player Hand Cards -->
-      <div id="hand-container" class="flex items-stretch gap-1.5 overflow-x-auto no-scrollbar pb-0.5 min-h-[72px]">
+      <div id="hand-container" class="flex items-stretch gap-1.5 overflow-x-auto no-scrollbar pb-0.5 min-h-[76px]">
         <!-- Populated by JS -->
       </div>
     </footer>
@@ -621,6 +747,191 @@
     3: ['blank', 'blank', 'cotton', 'manuf', 'all', 'blank', 'pottery'],
     4: ['blank', 'blank', 'cotton', 'manuf', 'all', 'blank', 'pottery', 'cotton', 'manuf']
   };
+
+  /* ==========================================================================
+     1B. COLLECTOR'S EDITION ENGRAVED SVG ARTWORK (PURE VISUAL LAYER)
+     ========================================================================== */
+  const Art = (() => {
+    // Detailed vector silhouettes in 0..32 x 0..32 space
+    function industryPaths(type, stroke = '#1a140f', fill = '#f5ebd6', accent = '#d4a24c') {
+      switch (type) {
+        case 'cotton':
+          return `
+            <path d="M5,26 L5,15 L11,11 L11,15 L17,11 L17,15 L23,11 L23,26 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.3" stroke-linejoin="round"/>
+            <rect x="23.5" y="7" width="3.5" height="19" fill="${accent}" stroke="${stroke}" stroke-width="1.1"/>
+            <path d="M25,5.5 C25,3.5 27.5,3 28.5,4.5 C29.5,3 31,4.5 29.5,6" fill="none" stroke="${fill}" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+            <rect x="7.5" y="18" width="3" height="4" rx="0.5" fill="${accent}" stroke="${stroke}" stroke-width="0.7"/>
+            <rect x="13" y="18" width="3" height="4" rx="0.5" fill="${accent}" stroke="${stroke}" stroke-width="0.7"/>
+            <rect x="18.5" y="18" width="3" height="4" rx="0.5" fill="${accent}" stroke="${stroke}" stroke-width="0.7"/>
+          `;
+        case 'coal':
+          return `
+            <path d="M4,26 L12,7 L18,7 L24,26" fill="none" stroke="${fill}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="8" y1="18" x2="21" y2="18" stroke="${fill}" stroke-width="1.4"/>
+            <circle cx="15" cy="9.5" r="4.5" fill="${accent}" stroke="${stroke}" stroke-width="1.2"/>
+            <circle cx="15" cy="9.5" r="1.4" fill="${stroke}"/>
+            <path d="M9,26 C9,21.5 21,21.5 21,26 Z" fill="${stroke}" stroke="${fill}" stroke-width="1"/>
+            <polygon points="19,26 22,20 26,21 28,26" fill="${accent}" stroke="${stroke}" stroke-width="1"/>
+          `;
+        case 'iron':
+          return `
+            <path d="M5,26 L7,10 L13,10 L15,26 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M13,26 L15,12 L20,12 L22,26 Z" fill="${accent}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M18,22 L28,22 L26,26 L20,26 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.1"/>
+            <path d="M21,19 L28,19 L27,22 L22,22 Z" fill="#f59e0b" stroke="${stroke}" stroke-width="0.9"/>
+            <circle cx="10" cy="7" r="1.5" fill="#fbbf24"/>
+            <circle cx="17.5" cy="8.5" r="1.2" fill="#fbbf24"/>
+          `;
+        case 'manuf':
+          return `
+            <circle cx="12.5" cy="14" r="6.2" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>
+            <circle cx="12.5" cy="14" r="2.3" fill="${accent}" stroke="${stroke}" stroke-width="1"/>
+            <path d="M12.5,5.8 V8 M12.5,20 V22.2 M4.3,14 H6.5 M18.5,14 H20.7 M6.7,8.2 L8.3,9.8 M16.7,18.2 L18.3,19.8 M18.3,8.2 L16.7,9.8 M8.3,18.2 L6.7,19.8" stroke="${fill}" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="22.5" cy="21" r="4.5" fill="${accent}" stroke="${stroke}" stroke-width="1.2"/>
+            <circle cx="22.5" cy="21" r="1.5" fill="${fill}" stroke="${stroke}" stroke-width="0.8"/>
+            <path d="M22.5,15.3 V16.8 M22.5,25.2 V26.7 M16.8,21 H18.3 M26.7,21 H28.2" stroke="${accent}" stroke-width="1.6" stroke-linecap="round"/>
+          `;
+        case 'pottery':
+          return `
+            <path d="M6,26 L7.5,16 C8,12 10.5,8 10.5,5 H15.5 C15.5,8 18,12 18.5,16 L20,26 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M10.5,26 C10.5,22 15.5,22 15.5,26 Z" fill="${stroke}"/>
+            <path d="M21.5,14 H26.5 L25.5,17 C27.5,19 27.5,23.5 25.5,26 H22.5 C20.5,23.5 20.5,19 22.5,17 Z" fill="${accent}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/>
+            <line x1="9" y1="14" x2="17" y2="14" stroke="${accent}" stroke-width="1.2"/>
+          `;
+        case 'brewery':
+          return `
+            <ellipse cx="16" cy="16.5" rx="8.5" ry="10.2" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/>
+            <path d="M9.5,11.5 Q16,13 22.5,11.5" fill="none" stroke="${accent}" stroke-width="2"/>
+            <path d="M9.5,21.5 Q16,20 22.5,21.5" fill="none" stroke="${accent}" stroke-width="2"/>
+            <line x1="16" y1="6.5" x2="16" y2="26.5" stroke="${stroke}" stroke-width="1" opacity="0.55"/>
+            <circle cx="16" cy="16.5" r="2.1" fill="${accent}" stroke="${stroke}" stroke-width="0.9"/>
+            <path d="M5,24 C6,19 7,14 9,9 M27,24 C26,19 25,14 23,9" fill="none" stroke="${accent}" stroke-width="1.4" stroke-linecap="round"/>
+          `;
+        default:
+          return `<circle cx="16" cy="16" r="8" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>`;
+      }
+    }
+
+    function industrySvg(type, size = 28, mode = 'ui') {
+      const im = INDUSTRY_META[type];
+      const palette = {
+        cotton:  { stroke: '#221a12', fill: '#faf2e1', accent: '#c99746' },
+        coal:    { stroke: '#0c0d10', fill: '#b8bec7', accent: '#4b5563' },
+        iron:    { stroke: '#1d120c', fill: '#d6a47e', accent: '#b85d2e' },
+        manuf:   { stroke: '#102130', fill: '#a9cce8', accent: '#f4cd7a' },
+        pottery: { stroke: '#2b120a', fill: '#f2b89d', accent: '#f4cd7a' },
+        brewery: { stroke: '#241406', fill: '#f3b959', accent: '#9e5415' }
+      }[type] || { stroke: '#1a140f', fill: im.color, accent: '#d4a24c' };
+
+      if (mode === 'flipped') {
+        return `<svg viewBox="0 0 32 32" width="${size}" height="${size}">${industryPaths(type, '#0f0c09', '#f4cd7a', '#b8832c')}</svg>`;
+      }
+      return `<svg viewBox="0 0 32 32" width="${size}" height="${size}">${industryPaths(type, palette.stroke, palette.fill, palette.accent)}</svg>`;
+    }
+
+    function tokenPaths(kind) {
+      switch (kind) {
+        case 'coal':
+          return `
+            <polygon points="10,2 18,6 10,10 2,6" fill="#4f5661" stroke="#0b0c0e" stroke-width="1"/>
+            <polygon points="2,6 10,10 10,18 2,14" fill="#272b30" stroke="#0b0c0e" stroke-width="1"/>
+            <polygon points="18,6 10,10 10,18 18,14" fill="#141619" stroke="#0b0c0e" stroke-width="1"/>
+            <line x1="10" y1="2" x2="10" y2="10" stroke="#7e8794" stroke-width="0.6" opacity="0.6"/>
+          `;
+        case 'iron':
+          return `
+            <polygon points="10,2 18,6 10,10 2,6" fill="#e5a073" stroke="#2b1408" stroke-width="1"/>
+            <polygon points="2,6 10,10 10,18 2,14" fill="#b36535" stroke="#2b1408" stroke-width="1"/>
+            <polygon points="18,6 10,10 10,18 18,14" fill="#733918" stroke="#2b1408" stroke-width="1"/>
+            <line x1="4" y1="5.5" x2="10" y2="8.5" stroke="#ffd2ad" stroke-width="0.7" opacity="0.65"/>
+          `;
+        case 'beer':
+          return `
+            <ellipse cx="10" cy="10" rx="6.2" ry="7.6" fill="#b86b24" stroke="#211205" stroke-width="1.1"/>
+            <path d="M4.5,6.8 Q10,8.2 15.5,6.8" fill="none" stroke="#f4cd7a" stroke-width="1.5"/>
+            <path d="M4.5,13.2 Q10,11.8 15.5,13.2" fill="none" stroke="#f4cd7a" stroke-width="1.5"/>
+            <line x1="10" y1="2.6" x2="10" y2="17.4" stroke="#5e320a" stroke-width="0.8"/>
+            <circle cx="10" cy="10" r="1.4" fill="#f4cd7a"/>
+          `;
+        case 'canal_boat':
+          return `
+            <path d="M3,12 L6,15.5 H14 L17,12 Z" fill="#f7efe0" stroke="#0f172a" stroke-width="0.9"/>
+            <rect x="6.5" y="9" width="7" height="3" rx="0.8" fill="#1e293b" stroke="#f4cd7a" stroke-width="0.7"/>
+            <rect x="8.5" y="6.5" width="2" height="2.5" fill="#f4cd7a"/>
+          `;
+        case 'locomotive':
+          return `
+            <rect x="4" y="8" width="10" height="5" rx="1" fill="#f7efe0" stroke="#140f0a" stroke-width="0.8"/>
+            <rect x="11" y="5.5" width="4" height="7.5" rx="0.8" fill="#f4cd7a" stroke="#140f0a" stroke-width="0.8"/>
+            <rect x="5" y="5" width="2.3" height="3" fill="#140f0a"/>
+            <circle cx="6.5" cy="14.2" r="1.8" fill="#140f0a" stroke="#f4cd7a" stroke-width="0.8"/>
+            <circle cx="12.5" cy="14.2" r="2.1" fill="#140f0a" stroke="#f4cd7a" stroke-width="0.8"/>
+          `;
+        default:
+          return `<circle cx="10" cy="10" r="6" fill="#d4a24c"/>`;
+      }
+    }
+
+    function tokenSvg(kind, size = 16) {
+      return `<svg viewBox="0 0 20 20" width="${size}" height="${size}" class="inline-block shrink-0">${tokenPaths(kind)}</svg>`;
+    }
+
+    function cardArtSvg(card) {
+      if (card.wild) {
+        if (card.kind === 'location') {
+          return `
+            <svg viewBox="0 0 88 38" class="w-full h-[36px] rounded-md overflow-hidden">
+              <defs><radialGradient id="wLocG" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#6b4b1e"/><stop offset="100%" stop-color="#19120b"/></radialGradient></defs>
+              <rect width="88" height="38" fill="url(#wLocG)"/>
+              <circle cx="44" cy="19" r="15" fill="none" stroke="#f4cd7a" stroke-width="0.9" stroke-dasharray="2 2"/>
+              <polygon points="44,4 47.5,15.5 59,19 47.5,22.5 44,34 40.5,22.5 29,19 40.5,15.5" fill="#f4cd7a" stroke="#24180b" stroke-width="0.9"/>
+              <polygon points="44,10 46,17 53,19 46,21 44,28 42,21 35,19 42,17" fill="#fff0c2"/>
+              <circle cx="44" cy="19" r="2.5" fill="#7c561f"/>
+            </svg>
+          `;
+        }
+        return `
+          <svg viewBox="0 0 88 38" class="w-full h-[36px] rounded-md overflow-hidden">
+            <defs><radialGradient id="wIndG" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#4e2e69"/><stop offset="100%" stop-color="#160f1d"/></radialGradient></defs>
+            <rect width="88" height="38" fill="url(#wIndG)"/>
+            <circle cx="44" cy="19" r="15" fill="none" stroke="#e9d5ff" stroke-width="0.9" stroke-dasharray="2 2"/>
+            <g transform="translate(28,3)">${industryPaths('manuf', '#1a0e26', '#f4cd7a', '#d8b4fe')}</g>
+          </svg>
+        `;
+      }
+
+      if (card.kind === 'location') {
+        const node = MAP_NODES[card.target];
+        const col = node?.region || '#d4a24c';
+        return `
+          <svg viewBox="0 0 88 38" class="w-full h-[36px] rounded-md overflow-hidden">
+            <rect width="88" height="38" fill="#14100d"/>
+            <rect width="88" height="38" fill="${col}" opacity="0.22"/>
+            <circle cx="44" cy="24" r="26" fill="${col}" opacity="0.18"/>
+            <!-- Victorian viaduct + skyline -->
+            <path d="M4,34 L4,22 L12,18 L12,22 L20,16 L20,23 L27,23 L27,10 L32,10 L32,21 L39,14 L46,20 L53,11 L57,11 L57,22 L66,17 L74,21 L84,18 L84,34 Z" fill="#1f1914" stroke="${col}" stroke-width="1"/>
+            <path d="M6,34 A5,5 0 0,1 16,34 M22,34 A5,5 0 0,1 32,34 M38,34 A5,5 0 0,1 48,34 M54,34 A5,5 0 0,1 64,34 M70,34 A5,5 0 0,1 80,34" fill="#0d0a08" stroke="#8c6930" stroke-width="0.8"/>
+            <circle cx="29.5" cy="7.5" r="2" fill="#f7efe0" opacity="0.35"/>
+            <circle cx="55" cy="8.5" r="2.2" fill="#f7efe0" opacity="0.35"/>
+            <rect x="40" y="21" width="2.5" height="3" fill="#fbbf24" opacity="0.85"/>
+            <rect x="66" y="21" width="2.5" height="3" fill="#fbbf24" opacity="0.85"/>
+          </svg>
+        `;
+      }
+
+      const im = INDUSTRY_META[card.target];
+      return `
+        <svg viewBox="0 0 88 38" class="w-full h-[36px] rounded-md overflow-hidden">
+          <rect width="88" height="38" fill="#15110d"/>
+          <circle cx="44" cy="19" r="24" fill="${im.color}" opacity="0.18"/>
+          <circle cx="44" cy="19" r="15" fill="#1f1812" stroke="${im.color}" stroke-width="1.2" opacity="0.9"/>
+          <g transform="translate(28,3)">${industrySvg(card.target, 32, 'ui').replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>
+        </svg>
+      `;
+    }
+
+    return { industryPaths, industrySvg, tokenPaths, tokenSvg, cardArtSvg };
+  })();
 
   /* ==========================================================================
      2. PURE HOST-AUTHORITATIVE BRASS: BIRMINGHAM GAME ENGINE
@@ -2502,47 +2813,51 @@
       let title = '';
       let sub = '';
       let accent = '#d4a24c';
-      let icon = '🃏';
+      let slotDots = '';
 
       if (c.wild) {
         if (c.kind === 'location') {
           title = 'Coringa Local';
           sub = 'Qualquer Cidade';
           accent = '#e0912a';
-          icon = '🗺️';
         } else {
           title = 'Coringa Ind.';
           sub = 'Qualquer Indústria';
-          accent = '#9b6bc2';
-          icon = '✨';
+          accent = '#a855f7';
         }
       } else if (c.kind === 'location') {
         const node = MAP_NODES[c.target];
         title = node.name;
-        sub = 'Carta de Local';
+        sub = 'Local';
         accent = node.region || '#d4a24c';
-        icon = '📍';
+        // Tiny miniature dots for allowed industries in that city
+        const uniq = [...new Set(node.slots.flat())].slice(0, 4);
+        slotDots = `<div class="flex items-center gap-0.5">${uniq.map(t =>
+          `<span class="w-2 h-2 rounded-full border border-black/60" style="background:${INDUSTRY_META[t].color}"></span>`
+        ).join('')}</div>`;
       } else {
         const im = INDUSTRY_META[c.target];
         title = im.name;
-        sub = 'Na sua Rede';
+        sub = 'Na Rede';
         accent = im.color;
-        icon = im.icon;
       }
 
       return `
-        <button data-cid="${c.id}" class="hand-card shrink-0 w-[94px] rounded-xl p-1.5 flex flex-col justify-between text-left border transition-transform ${
+        <button data-cid="${c.id}" class="hand-card collector-card shrink-0 w-[100px] rounded-xl p-1.5 flex flex-col justify-between text-left border transition-transform ${
           isSelected
-            ? 'bg-[#3a2c1c] border-[#f0c46d] -translate-y-1 shadow-lg shadow-amber-900/50'
-            : 'bg-[#221b15] border-[#4d3b22]'
-        }" style="border-top: 3px solid ${accent}; min-height:68px;">
-          <div class="flex items-center justify-between">
-            <span class="text-sm leading-none">${icon}</span>
-            ${c.wild ? '<span class="text-[9px] px-1 rounded bg-amber-500/30 text-amber-200 font-bold">WILD</span>' : ''}
-          </div>
-          <div>
-            <div class="text-[11px] font-bold text-[#f3ead8] leading-tight truncate">${escapeHtml(title)}</div>
-            <div class="text-[9px] text-[#a69882] truncate">${sub}</div>
+            ? 'collector-card-selected border-[#f4cd7a] -translate-y-1'
+            : 'border-[#5c4424]'
+        }" style="border-top: 3px solid ${accent}; min-height:74px;">
+          ${Art.cardArtSvg(c)}
+          <div class="pt-1 px-0.5">
+            <div class="flex items-center justify-between gap-1">
+              <div class="text-[10.5px] font-bold text-[#f7efe0] leading-tight truncate">${escapeHtml(title)}</div>
+              ${c.wild ? '<span class="text-[8px] px-1 rounded bg-amber-500/35 text-amber-200 font-extrabold tracking-wider">WILD</span>' : ''}
+            </div>
+            <div class="flex items-center justify-between mt-0.5">
+              <span class="text-[8.5px] text-[#baa98f] uppercase tracking-wider font-semibold">${sub}</span>
+              ${slotDots}
+            </div>
           </div>
         </button>
       `;
@@ -2553,7 +2868,7 @@
     });
   }
 
-  /* ---------- Interactive SVG Map Rendering ---------- */
+  /* ---------- Interactive SVG Map Rendering (Collector's Edition) ---------- */
   function renderMap() {
     const s = app.viewState;
     const edgesLayer = document.getElementById('layer-edges');
@@ -2561,7 +2876,7 @@
     const isNetworkWizard = app.wizard?.type === 'network' && app.wizard?.cardId;
     const selectedEdges = app.wizard?.edgeIds || [];
 
-    // Edges
+    // Edges (layered physical canals & rails)
     let edgesHtml = '';
     for (const edge of MAP_EDGES) {
       const na = MAP_NODES[edge.a];
@@ -2570,96 +2885,129 @@
       const isValidForEra = s.era === 'canal' ? edge.canal : edge.rail;
       const isSelected = selectedEdges.includes(edge.id);
 
-      let stroke = isValidForEra ? '#4e4132' : '#2a231c';
-      let width = isValidForEra ? 6 : 2.5;
-      let dash = edge.canal && !edge.rail ? '6,4' : (!edge.canal && edge.rail ? '3,3' : 'none');
-
-      if (link) {
-        const owner = Engine.getPlayer(s, link.ownerId);
-        stroke = PLAYER_COLORS[owner.colorIdx].hex;
-        width = link.era === 'rail' ? 7 : 6;
-        dash = link.era === 'rail' ? 'none' : '8,3';
-      }
-
       const mx = (na.x + nb.x) / 2;
       const my = (na.y + nb.y) / 2;
 
-      edgesHtml += `<line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${dash}" opacity="${link ? 0.95 : 0.72}" />`;
-
-      if (link && link.era === 'rail') {
-        edgesHtml += `<line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="#14100c" stroke-width="2" stroke-dasharray="4,5" />`;
-      }
-
-      // Selection / clickable pill in center of edge
-      if (!link && isValidForEra) {
-        let canClick = false;
-        if (isNetworkWizard) {
-          canClick = true;
+      if (link) {
+        const owner = Engine.getPlayer(s, link.ownerId);
+        const pHex = PLAYER_COLORS[owner.colorIdx].hex;
+        if (link.era === 'canal') {
+          // Layered sculpted canal: dark channel trench -> water body -> center shimmer -> owner barge badge
+          edgesHtml += `
+            <line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="#091d24" stroke-width="11" stroke-linecap="round" />
+            <line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="url(#canalWater)" stroke-width="7.5" stroke-linecap="round" />
+            <line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="#9ce6f2" stroke-width="1.4" stroke-dasharray="10,7" stroke-linecap="round" opacity="0.65" />
+            <g transform="translate(${mx - 10},${my - 10})">
+              <circle cx="10" cy="10" r="10.5" fill="${pHex}" stroke="#f4cd7a" stroke-width="1.8" />
+              ${Art.tokenPaths('canal_boat')}
+            </g>
+          `;
+        } else {
+          // Layered steel railway: dark ballast bed -> wooden sleepers -> steel rails -> owner locomotive badge
+          edgesHtml += `
+            <line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="#120e0a" stroke-width="11" stroke-linecap="round" />
+            <line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="#6b4a2b" stroke-width="8" stroke-dasharray="3,4" opacity="0.9" />
+            <line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="url(#railSteel)" stroke-width="3.6" stroke-linecap="round" />
+            <line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="${pHex}" stroke-width="1.8" stroke-dasharray="9,7" stroke-linecap="round" />
+            <g transform="translate(${mx - 10},${my - 10})">
+              <circle cx="10" cy="10" r="10.5" fill="${pHex}" stroke="#f4cd7a" stroke-width="1.8" />
+              ${Art.tokenPaths('locomotive')}
+            </g>
+          `;
         }
+      } else {
+        // Unbuilt route guideway
+        const outerColor = isValidForEra ? '#15110c' : '#120e0b';
+        const innerColor = isValidForEra ? (s.era === 'canal' ? '#3d636e' : '#5e4c38') : '#29221b';
+        const dash = edge.canal && !edge.rail ? '7,4' : (!edge.canal && edge.rail ? '3,4' : 'none');
+
         edgesHtml += `
-          <g class="map-edge-hit" data-edge="${edge.id}">
-            <line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="transparent" stroke-width="26" />
-            <circle cx="${mx}" cy="${my}" r="${isSelected ? 11 : (isNetworkWizard ? 9 : 5)}"
-              fill="${isSelected ? '#34d399' : '#1b1611'}"
-              stroke="${isSelected ? '#ffffff' : (isNetworkWizard ? '#f0c46d' : '#6e5227')}"
-              stroke-width="${isSelected || isNetworkWizard ? 2.5 : 1.2}"
-              class="${isNetworkWizard && !isSelected ? 'selectable-pulse' : ''}" />
-          </g>
+          <line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="${outerColor}" stroke-width="${isValidForEra ? 7 : 3}" stroke-linecap="round" opacity="0.85" />
+          <line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="${innerColor}" stroke-width="${isValidForEra ? 3.2 : 1.5}" stroke-linecap="round" stroke-dasharray="${dash}" opacity="${isValidForEra ? 0.85 : 0.45}" />
         `;
+
+        if (isValidForEra) {
+          edgesHtml += `
+            <g class="map-edge-hit" data-edge="${edge.id}">
+              <line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="transparent" stroke-width="26" />
+              <circle cx="${mx}" cy="${my}" r="${isSelected ? 12 : (isNetworkWizard ? 10 : 5.5)}"
+                fill="${isSelected ? '#10b981' : '#1a140f'}"
+                stroke="${isSelected ? '#ffffff' : (isNetworkWizard ? '#f4cd7a' : '#8c6930')}"
+                stroke-width="${isSelected || isNetworkWizard ? 2.6 : 1.4}"
+                class="${isNetworkWizard && !isSelected ? 'selectable-pulse' : ''}" />
+              ${!isSelected && !isNetworkWizard ? `<circle cx="${mx}" cy="${my}" r="1.8" fill="#8c6930" opacity="0.8" />` : ''}
+            </g>
+          `;
+        }
       }
     }
     edgesLayer.innerHTML = edgesHtml;
 
-    // Nodes
+    // Nodes (Collector City Plaques, Industry Tiles & External Merchants)
     let nodesHtml = '';
     for (const node of Object.values(MAP_NODES)) {
       if (node.type === 'merchant') {
         const spaces = s.merchants[node.id];
         if (!spaces) {
-          // Inactive merchant in 2p/3p
           nodesHtml += `
-            <g transform="translate(${node.x},${node.y})" opacity="0.35">
-              <rect x="-42" y="-18" width="84" height="36" rx="8" fill="#17130f" stroke="#5e4724" stroke-dasharray="3,3" />
-              <text x="0" y="4" text-anchor="middle" fill="#a69882" font-size="10" font-weight="600">${node.name}</text>
+            <g transform="translate(${node.x},${node.y})" opacity="0.38">
+              <rect x="-46" y="-20" width="92" height="40" rx="9" fill="#15110c" stroke="#6e5227" stroke-dasharray="3,3" />
+              <text x="0" y="3" text-anchor="middle" fill="#a69882" font-family="Cinzel, serif" font-size="9.5" font-weight="700">${node.name}</text>
             </g>
           `;
           continue;
         }
-        const totalW = spaces.length * 26 + 10;
+        const totalW = spaces.length * 32 + 16;
         let spHtml = '';
         spaces.forEach((sp, i) => {
-          const sx = -totalW / 2 + 18 + i * 26;
-          const fill = sp.demand === 'blank' ? '#262018' : sp.demand === 'all' ? '#d4a24c' : INDUSTRY_META[sp.demand].color;
-          const icon = sp.demand === 'blank' ? '—' : sp.demand === 'all' ? '★' : INDUSTRY_META[sp.demand].icon;
-          spHtml += `<rect x="${sx - 10}" y="-8" width="20" height="20" rx="4" fill="${fill}" stroke="#12100e" stroke-width="1.2" />`;
-          spHtml += `<text x="${sx}" y="6" text-anchor="middle" font-size="11" fill="#12100e">${icon}</text>`;
+          const sx = -totalW / 2 + 24 + i * 32;
+          const fill = sp.demand === 'blank' ? '#1c1712' : sp.demand === 'all' ? '#d4a24c' : INDUSTRY_META[sp.demand].color;
+          spHtml += `
+            <rect x="${sx - 12}" y="-7" width="24" height="24" rx="5" fill="#100c09" stroke="#8c6930" stroke-width="1.1" />
+            <rect x="${sx - 10.5}" y="-5.5" width="21" height="21" rx="4" fill="${fill}" stroke="#120d0a" stroke-width="0.9" />
+          `;
+          if (sp.demand === 'blank') {
+            spHtml += `<line x1="${sx - 5}" y1="5" x2="${sx + 5}" y2="5" stroke="#5e4b34" stroke-width="1.6" stroke-linecap="round"/>`;
+          } else if (sp.demand === 'all') {
+            spHtml += `<polygon points="${sx},-2 ${sx + 2.5},3 ${sx + 8},3.5 ${sx + 4},7.5 ${sx + 5},13 ${sx},10 ${sx - 5},13 ${sx - 4},7.5 ${sx - 8},3.5 ${sx - 2.5},3" fill="#18120c" stroke="#fff0b8" stroke-width="0.7"/>`;
+          } else {
+            spHtml += `<g transform="translate(${sx - 9.5},-4.5) scale(0.6)">${Art.industryPaths(sp.demand, '#18120c', '#fff7e6', '#d4a24c')}</g>`;
+          }
           if (sp.beer > 0) {
-            spHtml += `<circle cx="${sx + 9}" cy="-9" r="7" fill="#e0912a" stroke="#12100e" stroke-width="1" />`;
-            spHtml += `<text x="${sx + 9}" y="-6" text-anchor="middle" font-size="9">🍺</text>`;
+            spHtml += `
+              <g transform="translate(${sx + 2},${-16})">
+                <circle cx="9" cy="9" r="8" fill="#17110b" stroke="#f4cd7a" stroke-width="1.2" />
+                <g transform="translate(2.5,2.5) scale(0.65)">${Art.tokenPaths('beer')}</g>
+              </g>
+            `;
           }
         });
         nodesHtml += `
-          <g transform="translate(${node.x},${node.y})">
-            <rect x="${-totalW / 2 - 4}" y="-26" width="${totalW + 8}" height="52" rx="10" fill="#1e1812" stroke="#d4a24c" stroke-width="1.8" />
-            <text x="0" y="-12" text-anchor="middle" fill="#f0c46d" font-size="10" font-weight="700">${node.name} (${node.bonusText})</text>
+          <g transform="translate(${node.x},${node.y})" filter="url(#plaqueShadow)">
+            <rect x="${-totalW / 2 - 6}" y="-29" width="${totalW + 12}" height="58" rx="10" fill="url(#plaqueBg)" stroke="url(#brassGrad)" stroke-width="2" />
+            <rect x="${-totalW / 2 - 3}" y="-26" width="${totalW + 6}" height="52" rx="8" fill="none" stroke="#d4a24c" stroke-width="0.6" opacity="0.45" />
+            <rect x="${-totalW / 2 - 4}" y="-27" width="${totalW + 8}" height="15" rx="6" fill="#2d2217" />
+            <text x="0" y="-16" text-anchor="middle" fill="#f4cd7a" font-family="Cinzel, serif" font-size="9.5" font-weight="700">${node.name}</text>
+            <text x="0" y="-9" text-anchor="middle" fill="#fcd34d" font-size="7.5" font-weight="800">${node.bonusText}</text>
             ${spHtml}
           </g>
         `;
         continue;
       }
 
-      // City or Farm Brewery
+      // City or Farm Brewery Plaque
       const slots = s.boardSlots[node.id];
-      const slotSize = 26;
-      const gap = 4;
-      const boxW = Math.max(76, slots.length * (slotSize + gap) + 12);
-      const boxH = 48;
+      const slotSize = 30;
+      const gap = 5;
+      const boxW = Math.max(84, slots.length * (slotSize + gap) + 14);
+      const boxH = 54;
       const startX = -((slots.length * slotSize + (slots.length - 1) * gap) / 2);
+      const regCol = node.region || '#9b7b48';
 
       let slotsHtml = '';
       slots.forEach((slot, idx) => {
         const sx = startX + idx * (slotSize + gap);
-        const sy = -4;
+        const sy = -3;
         const isBuildTarget = app.wizard?.type === 'build' && app.wizard?.cardId;
         const isSellTarget = app.wizard?.type === 'sell' && app.wizard?.cardId && slot.tile && slot.tile.ownerId === localProfile.playerId && !slot.tile.flipped && ['cotton','manuf','pottery'].includes(slot.tile.type);
 
@@ -2670,38 +3018,72 @@
           const im = INDUSTRY_META[t.type];
           const isSelSell = isSellTarget && app.wizard.sellItems?.some(it => it.nodeId === node.id && it.slotIdx === idx);
 
-          slotsHtml += `
-            <g class="map-node-hit" data-node="${node.id}" data-slot="${idx}">
-              <rect x="${sx}" y="${sy}" width="${slotSize}" height="${slotSize}" rx="5"
-                fill="${t.flipped ? col.hex : im.color}"
-                stroke="${isSelSell ? '#34d399' : (t.flipped ? '#f0c46d' : col.hex)}"
-                stroke-width="${isSelSell ? 3 : 2.2}" />
-              <text x="${sx + slotSize / 2}" y="${sy + 14}" text-anchor="middle" font-size="12" fill="${t.flipped ? '#fff' : im.text}">${im.icon}</text>
-              <text x="${sx + 5}" y="${sy + 23}" font-size="8" font-weight="800" fill="${t.flipped ? '#fff' : im.text}">L${t.level}</text>
-              ${!t.flipped && t.resources > 0 ? `
-                <circle cx="${sx + slotSize - 2}" cy="${sy + 2}" r="7" fill="#12100e" stroke="#f0c46d" stroke-width="1" />
-                <text x="${sx + slotSize - 2}" y="${sy + 5}" text-anchor="middle" font-size="9" font-weight="800" fill="#f0c46d">${t.resources}</text>
-              ` : ''}
-              ${t.flipped ? `<text x="${sx + slotSize - 4}" y="${sy + 23}" text-anchor="end" font-size="8" font-weight="800" fill="#fef08a">${t.vp}★</text>` : ''}
-            </g>
-          `;
+          if (t.flipped) {
+            // Collector's Edition Flipped Tile: Obsidian dark card + Gold Foil double frame + Owner ribbon + VP badge
+            slotsHtml += `
+              <g class="map-node-hit" data-node="${node.id}" data-slot="${idx}" filter="url(#tileShadow)">
+                <rect x="${sx}" y="${sy}" width="${slotSize}" height="${slotSize}" rx="5" fill="#171310" stroke="${isSelSell ? '#34d399' : 'url(#goldFoil)'}" stroke-width="${isSelSell ? 3 : 2.2}" />
+                <rect x="${sx + 2.5}" y="${sy + 2.5}" width="${slotSize - 5}" height="${slotSize - 5}" rx="3" fill="none" stroke="${col.hex}" stroke-width="1.2" opacity="0.9" />
+                <rect x="${sx + 2}" y="${sy + 2}" width="${slotSize - 4}" height="6" rx="2" fill="${col.hex}" />
+                <g transform="translate(${sx + 5},${sy + 6}) scale(0.62)" opacity="0.36">${Art.industryPaths(t.type, '#000', '#f4cd7a', '#b8832c')}</g>
+                <text x="${sx + 5}" y="${sy + 26}" font-size="7.5" font-weight="800" fill="#cbb794">L${t.level}</text>
+                <text x="${sx + slotSize - 4}" y="${sy + 25.5}" text-anchor="end" font-size="9.5" font-weight="900" fill="#fde047">${t.vp}★</text>
+              </g>
+            `;
+          } else {
+            // Collector's Edition Unflipped Tile: Enamel face + Player frame + SVG art + Miniature resource token
+            const resKind = t.type === 'coal' ? 'coal' : t.type === 'iron' ? 'iron' : t.type === 'brewery' ? 'beer' : null;
+            slotsHtml += `
+              <g class="map-node-hit" data-node="${node.id}" data-slot="${idx}" filter="url(#tileShadow)">
+                <rect x="${sx}" y="${sy}" width="${slotSize}" height="${slotSize}" rx="5" fill="${col.hex}" stroke="${isSelSell ? '#34d399' : '#0f0c09'}" stroke-width="${isSelSell ? 3 : 1.5}" />
+                <rect x="${sx + 2.5}" y="${sy + 2.5}" width="${slotSize - 5}" height="${slotSize - 5}" rx="3.5" fill="${im.color}" stroke="#140f0a" stroke-width="0.9" />
+                <g transform="translate(${sx + 4.5},${sy + 3.5}) scale(0.66)">${Art.industryPaths(t.type, '#140f0a', im.text === '#ffffff' ? '#fdf6e7' : '#3a2c1d', '#c9933b')}</g>
+                <rect x="${sx + 3}" y="${sy + slotSize - 10.5}" width="12.5" height="8" rx="2" fill="#140f0a" opacity="0.86" />
+                <text x="${sx + 9.2}" y="${sy + slotSize - 4}" text-anchor="middle" font-size="7" font-weight="800" fill="#f7efe0">L${t.level}</text>
+                ${t.resources > 0 ? `
+                  <g transform="translate(${sx + slotSize - 11},${sy - 4})">
+                    <circle cx="6.5" cy="6.5" r="7.2" fill="#140f0a" stroke="#f4cd7a" stroke-width="1.2" />
+                    ${resKind ? `<g transform="translate(1.5,1.5) scale(0.5)">${Art.tokenPaths(resKind)}</g>` : ''}
+                    <circle cx="11.5" cy="11.5" r="4.5" fill="#d97706" stroke="#140f0a" stroke-width="0.9" />
+                    <text x="11.5" y="13.8" text-anchor="middle" font-size="7" font-weight="900" fill="#ffffff">${t.resources}</text>
+                  </g>
+                ` : ''}
+              </g>
+            `;
+          }
         } else {
-          const icons = slot.allowed.map(a => INDUSTRY_META[a].icon).join('');
+          // Empty Recessed Slot Socket with Crisp Engraved SVG Icons
+          let iconContent = '';
+          if (slot.allowed.length === 1) {
+            iconContent = `<g transform="translate(${sx + 4.5},${sy + 4.5}) scale(0.66)" opacity="0.88">${Art.industryPaths(slot.allowed[0], '#0f0c09', INDUSTRY_META[slot.allowed[0]].color, '#d4a24c')}</g>`;
+          } else {
+            iconContent = `
+              <g transform="translate(${sx + 1.5},${sy + 6.5}) scale(0.45)" opacity="0.9">${Art.industryPaths(slot.allowed[0], '#0f0c09', INDUSTRY_META[slot.allowed[0]].color, '#d4a24c')}</g>
+              <line x1="${sx + slotSize - 5}" y1="${sy + 5}" x2="${sx + 5}" y2="${sy + slotSize - 5}" stroke="#6e5227" stroke-width="0.8" opacity="0.65" />
+              <g transform="translate(${sx + 14.5},${sy + 10.5}) scale(0.45)" opacity="0.9">${Art.industryPaths(slot.allowed[1], '#0f0c09', INDUSTRY_META[slot.allowed[1]].color, '#d4a24c')}</g>
+            `;
+          }
           slotsHtml += `
             <g class="map-node-hit" data-node="${node.id}" data-slot="${idx}">
               <rect x="${sx}" y="${sy}" width="${slotSize}" height="${slotSize}" rx="5"
-                fill="#16120e" stroke="${isBuildTarget ? '#f0c46d' : '#6e5227'}" stroke-width="${isBuildTarget ? 2 : 1.2}"
+                fill="#110d0a" stroke="${isBuildTarget ? '#f4cd7a' : '#7a5c2e'}" stroke-width="${isBuildTarget ? 2.2 : 1.3}"
                 class="${isBuildTarget ? 'selectable-pulse' : ''}" />
-              <text x="${sx + slotSize / 2}" y="${sy + 16}" text-anchor="middle" font-size="${slot.allowed.length > 1 ? 9 : 12}">${icons}</text>
+              <rect x="${sx + 2}" y="${sy + 2}" width="${slotSize - 4}" height="${slotSize - 4}" rx="3.5"
+                fill="none" stroke="#2c2218" stroke-width="0.8" />
+              ${iconContent}
             </g>
           `;
         }
       });
 
       nodesHtml += `
-        <g transform="translate(${node.x},${node.y})">
-          <rect x="${-boxW / 2}" y="-22" width="${boxW}" height="${boxH}" rx="9" fill="#1d1813" stroke="${node.region || '#786240'}" stroke-width="1.8" />
-          <text x="0" y="-9" text-anchor="middle" fill="#f3ead8" font-size="10.5" font-weight="700">${node.name}</text>
+        <g transform="translate(${node.x},${node.y})" filter="url(#plaqueShadow)">
+          <rect x="${-boxW / 2}" y="-25" width="${boxW}" height="${boxH}" rx="9" fill="url(#plaqueBg)" stroke="${regCol}" stroke-width="2" />
+          <rect x="${-boxW / 2 + 2}" y="-23" width="${boxW - 4}" height="15" rx="6" fill="${regCol}" opacity="0.28" />
+          <line x1="${-boxW / 2 + 5}" y1="-8" x2="${boxW / 2 - 5}" y2="-8" stroke="${regCol}" stroke-width="0.8" opacity="0.6" />
+          <circle cx="${-boxW / 2 + 6}" cy="-19" r="1.3" fill="#d4a24c" opacity="0.7" />
+          <circle cx="${boxW / 2 - 6}" cy="-19" r="1.3" fill="#d4a24c" opacity="0.7" />
+          <text x="0" y="-11.5" text-anchor="middle" fill="#faf2e1" font-size="10.2" font-weight="800" letter-spacing="0.2">${node.name}</text>
           ${slotsHtml}
         </g>
       `;
@@ -2938,7 +3320,7 @@
           const nextTile = p.mat[t]?.[cnt];
           const disabled = !nextTile || nextTile.noDevelop || w.devTypes.length >= 2;
           return `<button data-dev="${t}" ${disabled ? 'disabled' : ''} class="dev-pick brass-btn py-1.5 px-2 rounded-lg bg-[#2a2219] border border-[#6e5227] text-[11px] font-semibold flex items-center justify-between">
-            <span>${INDUSTRY_META[t].icon} ${INDUSTRY_META[t].short}</span>
+            <span class="inline-flex items-center gap-1">${Art.industrySvg(t, 15, 'ui')} ${INDUSTRY_META[t].short}</span>
             <span class="text-amber-300">${nextTile ? 'L' + nextTile.level : '—'}</span>
           </button>`;
         }).join('')
@@ -3023,15 +3405,17 @@
       const im = INDUSTRY_META[t];
       const sp = chk.tileSpec;
       return `
-        <button data-t="${t}" class="pick-ind-btn brass-btn w-full p-3 rounded-xl bg-[#241d16] border border-[#6e5227] flex items-center justify-between text-left">
-          <div class="flex items-center gap-2.5">
-            <span class="text-2xl">${im.icon}</span>
+        <button data-t="${t}" class="pick-ind-btn brass-btn w-full p-3 rounded-xl bg-gradient-to-b from-[#292017] to-[#1a140f] border border-[#8c6930] flex items-center justify-between text-left shadow-md">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg border-2 border-[#d4a24c]/70 flex items-center justify-center shrink-0 shadow-inner" style="background:${im.color}">
+              ${Art.industrySvg(t, 28, 'ui')}
+            </div>
             <div>
-              <div class="font-bold text-[#f3ead8]">${im.name} Nível ${sp.level}</div>
-              <div class="text-xs text-[#a69882]">${sp.vp} VP • +${sp.inc} Renda • ${sp.links} Conex.</div>
+              <div class="font-bold text-[#f7efe0]">${im.name} Nível ${sp.level}</div>
+              <div class="text-xs text-[#baa98f]">${sp.vp} VP • +${sp.inc} Renda • ${sp.links} Conex.</div>
             </div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-sm">£${chk.totalCost}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-sm">£${chk.totalCost}</span>
         </button>
       `;
     }).join('');
@@ -3116,15 +3500,16 @@
 
   function openMarketsModal() {
     const s = app.viewState;
-    const renderBar = (arr, prices, overflow, emoji, label) => {
+    const emptySlot = `<span class="inline-block w-4 h-4 rounded border border-[#4a3a26] bg-[#0e0b08] shadow-inner"></span>`;
+    const renderBar = (arr, prices, overflow, tokenKind, label) => {
       let rows = '';
       for (let i = 0; i < prices.length; i += 2) {
         rows += `
-          <div class="flex flex-col items-center p-1.5 rounded-lg bg-[#16120e] border border-[#3d3020]">
-            <div class="text-[10px] text-[#a69882] font-bold">£${prices[i]}</div>
-            <div class="flex gap-1 mt-1">
-              <span class="text-sm">${arr[i] ? emoji : '▫️'}</span>
-              <span class="text-sm">${arr[i + 1] ? emoji : '▫️'}</span>
+          <div class="flex flex-col items-center p-1.5 rounded-lg bg-gradient-to-b from-[#211913] to-[#130e0a] border border-[#5c4424] shadow-inner">
+            <div class="text-[10px] text-[#f4cd7a] font-bold">£${prices[i]}</div>
+            <div class="flex gap-1 mt-1 items-center">
+              ${arr[i] ? Art.tokenSvg(tokenKind, 16) : emptySlot}
+              ${arr[i + 1] ? Art.tokenSvg(tokenKind, 16) : emptySlot}
             </div>
           </div>
         `;
@@ -3133,19 +3518,19 @@
       return `
         <div>
           <div class="flex justify-between items-center mb-1.5">
-            <span class="font-bold text-[#f0c46d]">${label}</span>
-            <span class="text-xs text-amber-300">Próxima compra: £${nextP} (Ilimitado £${overflow})</span>
+            <span class="font-display font-bold text-[#f4cd7a] flex items-center gap-1.5">${Art.tokenSvg(tokenKind, 16)} ${label}</span>
+            <span class="text-xs text-amber-300 font-semibold">Próx: £${nextP} (Ilim. £${overflow})</span>
           </div>
           <div class="grid grid-cols-7 gap-1">${rows}</div>
         </div>
       `;
     };
     openModal('Mercados de Recursos', `
-      ${renderBar(s.coalMarket, COAL_MARKET_PRICES, 8, '⬛', 'Mercado de Carvão')}
-      <div class="border-t border-[#3d3020] pt-3">
-        ${renderBar(s.ironMarket, IRON_MARKET_PRICES, 6, '⬜', 'Mercado de Ferro')}
+      ${renderBar(s.coalMarket, COAL_MARKET_PRICES, 8, 'coal', 'Mercado de Carvão')}
+      <div class="border-t border-[#4d3b22] pt-3">
+        ${renderBar(s.ironMarket, IRON_MARKET_PRICES, 6, 'iron', 'Mercado de Ferro')}
       </div>
-      <p class="text-[11px] text-[#a69882]">Carvão do mercado exige conexão com um Mercador ativo. Ferro pode ser comprado a qualquer momento.</p>
+      <p class="text-[11px] text-[#baa98f]">Carvão do mercado exige conexão com um Mercador ativo. Ferro pode ser comprado a qualquer momento.</p>
     `);
   }
 
@@ -3155,7 +3540,7 @@
     const inc = Engine.spaceToIncomeLevel(p.incomeSpace);
     const tabs = s.players.map(pl => `
       <button data-tab="${pl.id}" class="mat-tab brass-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border ${
-        pl.id === p.id ? 'bg-[#3b2e1e] border-[#f0c46d] text-[#f0c46d]' : 'bg-[#1a1510] border-[#3d3020] text-[#a69882]'
+        pl.id === p.id ? 'bg-[#3b2e1e] border-[#f4cd7a] text-[#f4cd7a]' : 'bg-[#1a1510] border-[#4a3922] text-[#b5a68e]'
       }">${pl.avatar} ${escapeHtml(pl.name)}</button>
     `).join('');
 
@@ -3163,14 +3548,22 @@
       const im = INDUSTRY_META[t];
       const stack = p.mat[t];
       const next = stack[0];
+      const costBadges = next ? `
+        <span class="inline-flex items-center gap-1 text-[11px] text-amber-200/95">
+          Nv.${next.level} • £${next.cost}
+          ${next.coal ? `<span class="inline-flex items-center gap-0.5">${Art.tokenSvg('coal', 12)}${next.coal}</span>` : ''}
+          ${next.iron ? `<span class="inline-flex items-center gap-0.5">${Art.tokenSvg('iron', 12)}${next.iron}</span>` : ''}
+          • <span class="text-amber-300 font-bold">${next.vp}★</span>
+        </span>` : '<span class="text-[11px] text-emerald-400 font-semibold">Todas construídas!</span>';
       return `
-        <div class="p-2.5 rounded-xl bg-[#18130f] border border-[#3d3020] flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="text-xl">${im.icon}</span>
+        <div class="p-2.5 rounded-xl bg-gradient-to-r from-[#211a14] to-[#16110d] border border-[#5c4424] flex items-center justify-between shadow">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg border-2 border-[#d4a24c]/60 flex items-center justify-center shrink-0" style="background:${im.color}">
+              ${Art.industrySvg(t, 26, 'ui')}
+            </div>
             <div>
-              <div class="font-bold text-xs text-[#f3ead8]">${im.name} <span class="text-[#a69882]">(${stack.length} rest.)</span></div>
-              ${next ? `<div class="text-[11px] text-amber-200/90">Próx: Nv.${next.level} • £${next.cost} ${next.coal ? '• ⬛' + next.coal : ''} ${next.iron ? '• ⬜' + next.iron : ''} • ${next.vp}★</div>`
-                     : '<div class="text-[11px] text-emerald-400">Todas construídas!</div>'}
+              <div class="font-bold text-xs text-[#f7efe0]">${im.name} <span class="text-[#baa98f]">(${stack.length} rest.)</span></div>
+              <div>${costBadges}</div>
             </div>
           </div>
           ${next?.canalOnly ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-700/50">Só Canal</span>' : ''}
@@ -3181,11 +3574,11 @@
 
     openModal(`Tabuleiro Individual`, `
       <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">${tabs}</div>
-      <div class="grid grid-cols-4 gap-1.5 text-center text-xs bg-[#16120e] p-2 rounded-xl border border-[#3d3020]">
-        <div><div class="text-[#a69882] text-[10px]">Dinheiro</div><div class="font-bold text-amber-300">£${p.money}</div></div>
-        <div><div class="text-[#a69882] text-[10px]">Renda</div><div class="font-bold text-[#f3ead8]">${inc >= 0 ? '+' + inc : inc}</div></div>
-        <div><div class="text-[#a69882] text-[10px]">Pontos</div><div class="font-bold text-emerald-300">${p.vp} VP</div></div>
-        <div><div class="text-[#a69882] text-[10px]">Conexões</div><div class="font-bold text-[#f3ead8]">${p.linksRemaining}/14</div></div>
+      <div class="grid grid-cols-4 gap-1.5 text-center text-xs bg-[#14100c] p-2 rounded-xl border border-[#5c4424]">
+        <div><div class="text-[#baa98f] text-[10px]">Dinheiro</div><div class="font-bold text-amber-300">£${p.money}</div></div>
+        <div><div class="text-[#baa98f] text-[10px]">Renda</div><div class="font-bold text-[#f7efe0]">${inc >= 0 ? '+' + inc : inc}</div></div>
+        <div><div class="text-[#baa98f] text-[10px]">Pontos</div><div class="font-bold text-emerald-300">${p.vp} VP</div></div>
+        <div><div class="text-[#baa98f] text-[10px]">Conexões</div><div class="font-bold text-[#f7efe0]">${p.linksRemaining}/14</div></div>
       </div>
       <div class="space-y-1.5">${mats}</div>
     `);
@@ -3203,19 +3596,26 @@
       if (slot.tile) {
         const t = slot.tile;
         const owner = Engine.getPlayer(s, t.ownerId);
+        const im = INDUSTRY_META[t.type];
         return `
-          <div class="p-2.5 rounded-xl bg-[#18130f] border border-[#4d3b22] flex justify-between items-center">
-            <div>
-              <div class="font-bold text-[#f3ead8]">${INDUSTRY_META[t.type].icon} ${INDUSTRY_META[t.type].name} Nv.${t.level}</div>
-              <div class="text-xs text-[#a69882]">Dono: ${owner.avatar} ${escapeHtml(owner.name)} • ${t.flipped ? '✅ Virada' : `⏳ Recursos: ${t.resources}`}</div>
+          <div class="p-2.5 rounded-xl bg-gradient-to-r from-[#211a14] to-[#16110d] border border-[#6e5227] flex justify-between items-center">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-lg border-2 flex items-center justify-center shrink-0" style="background:${t.flipped ? '#171310' : im.color}; border-color:${t.flipped ? '#d4a24c' : PLAYER_COLORS[owner.colorIdx].hex}">
+                ${Art.industrySvg(t.type, 26, t.flipped ? 'flipped' : 'ui')}
+              </div>
+              <div>
+                <div class="font-bold text-[#f7efe0]">${im.name} Nv.${t.level}</div>
+                <div class="text-xs text-[#baa98f]">Dono: ${owner.avatar} ${escapeHtml(owner.name)} • ${t.flipped ? '✅ Virada' : `⏳ Recursos: ${t.resources}`}</div>
+              </div>
             </div>
             <span class="text-xs font-bold text-amber-300">${t.vp}★</span>
           </div>
         `;
       }
       return `
-        <div class="p-2.5 rounded-xl bg-[#14100d] border border-[#2e2418] text-xs text-[#a69882]">
-          Espaço ${i + 1}: Aceita ${slot.allowed.map(a => INDUSTRY_META[a].icon + ' ' + INDUSTRY_META[a].name).join(' ou ')}
+        <div class="p-2.5 rounded-xl bg-[#14100d] border border-[#3d3020] text-xs text-[#baa98f] flex items-center gap-2">
+          <div class="flex items-center gap-1">${slot.allowed.map(a => Art.industrySvg(a, 20, 'ui')).join('')}</div>
+          <span>Espaço ${i + 1}: Aceita ${slot.allowed.map(a => INDUSTRY_META[a].name).join(' ou ')}</span>
         </div>
       `;
     }).join('');
